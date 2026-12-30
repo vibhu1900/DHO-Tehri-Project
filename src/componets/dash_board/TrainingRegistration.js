@@ -49,15 +49,17 @@ const EXCEL_FIELDS = [
   "month",
   "centre_name",
   "mobile_number",
+  "aadhaar_number",
   "address",
   "farmer_name",
 ];
 
 const FIELD_LABELS = {
-  subject: "विषय",
+  subject: "प्रशिक्षण",
   month: "माह",
   centre_name: "केंद्र का नाम",
   mobile_number: "मोबाइल नंबर",
+  aadhaar_number: "आधार नंबर",
   address: "पता",
   farmer_name: "किसान का नाम",
 };
@@ -69,6 +71,7 @@ const EMPTY_FORM = {
   month: "",
   centre_name: "",
   mobile_number: "",
+  aadhaar_number: "",
   address: "",
   farmer_name: "",
 };
@@ -182,8 +185,11 @@ const TrainingRegistration = () => {
 
         if (active) {
           setCenters(
-            [...new Set(centerList.map((center) => String(center).trim()).filter(Boolean))]
-              .sort((first, second) => first.localeCompare(second)),
+            [
+              ...new Set(
+                centerList.map((center) => String(center).trim()).filter(Boolean),
+              ),
+            ].sort((first, second) => first.localeCompare(second)),
           );
         }
       } catch (error) {
@@ -205,7 +211,14 @@ const TrainingRegistration = () => {
   }, []);
 
   const handleChange = ({ target: { name, value } }) => {
-    setFormData((current) => ({ ...current, [name]: value }));
+    const nextValue =
+      name === "mobile_number"
+        ? value.replace(/\D/g, "").slice(0, 10)
+        : name === "aadhaar_number"
+          ? value.replace(/\D/g, "").slice(0, 12)
+          : value;
+
+    setFormData((current) => ({ ...current, [name]: nextValue }));
     setFieldErrors((current) => ({ ...current, [name]: "" }));
   };
 
@@ -224,10 +237,11 @@ const TrainingRegistration = () => {
   const validateForm = () => {
     const errors = {};
     const requiredFields = [
-      ["subject", "विषय"],
+      ["subject", "प्रशिक्षण"],
       ["month", "माह"],
       ["centre_name", "केंद्र का नाम"],
       ["mobile_number", "मोबाइल नंबर"],
+      ["aadhaar_number", "आधार नंबर"],
       ["address", "पता"],
       ["farmer_name", "किसान का नाम"],
     ];
@@ -251,6 +265,13 @@ const TrainingRegistration = () => {
       !/^[6-9]\d{9}$/.test(formData.mobile_number.trim())
     ) {
       errors.mobile_number = "वैध 10 अंकों का मोबाइल नंबर दर्ज करें।";
+    }
+
+    if (
+      !errors.aadhaar_number &&
+      !/^\d{12}$/.test(formData.aadhaar_number.trim())
+    ) {
+      errors.aadhaar_number = "वैध 12 अंकों का आधार नंबर दर्ज करें।";
     }
 
     setFieldErrors(errors);
@@ -342,6 +363,7 @@ const TrainingRegistration = () => {
       month: record.month ?? "",
       centre_name: record.centre_name ?? "",
       mobile_number: record.mobile_number ?? "",
+      aadhaar_number: record.aadhaar_number ?? "",
       address: record.address ?? "",
       farmer_name: record.farmer_name ?? "",
     });
@@ -383,7 +405,9 @@ const TrainingRegistration = () => {
       setRecords((current) =>
         current.filter((item) => getRecordId(item) !== id),
       );
-      setSelectedIds((current) => current.filter((selectedId) => selectedId !== id));
+      setSelectedIds((current) =>
+        current.filter((selectedId) => selectedId !== id),
+      );
       if (editingId === id) resetForm();
       setMessage({
         type: "success",
@@ -467,6 +491,7 @@ const TrainingRegistration = () => {
         "December",
         "अखोरी",
         "9876543210",
+        "123456789012",
         "Doiwala, Dehradun, Uttarakhand",
         "Demo Farmer",
       ],
@@ -482,10 +507,11 @@ const TrainingRegistration = () => {
   const getReportRows = () =>
     records.map((record, index) => ({
       "क्र.सं.": index + 1,
-      विषय: record.subject ?? "",
+      प्रशिक्षण: record.subject ?? "",
       माह: record.month ?? "",
       "केंद्र का नाम": record.centre_name ?? "",
       "मोबाइल नंबर": record.mobile_number ?? "",
+      "आधार नंबर": record.aadhaar_number ?? "",
       "किसान का नाम": record.farmer_name ?? "",
       पता: record.address ?? "",
     }));
@@ -501,11 +527,16 @@ const TrainingRegistration = () => {
         { wch: 16 },
         { wch: 22 },
         { wch: 16 },
+        { wch: 18 },
         { wch: 24 },
         { wch: 40 },
       ];
       const workbook = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(workbook, worksheet, "Training Registrations");
+      XLSX.utils.book_append_sheet(
+        workbook,
+        worksheet,
+        "Training Registrations",
+      );
       XLSX.writeFile(
         workbook,
         `Training_Registrations_${new Date().toISOString().slice(0, 10)}.xlsx`,
@@ -526,11 +557,12 @@ const TrainingRegistration = () => {
     setMessage({ type: "", text: "" });
     const wrapper = document.createElement("div");
     wrapper.style.cssText =
-      "background:#fff;color:#222;padding:16px;width:1100px;font-family:Poppins,sans-serif;";
+      "background:#fff;color:#222;padding:16px;width:1180px;font-family:Poppins,sans-serif;";
 
     const title = document.createElement("h2");
     title.textContent = "प्रशिक्षण पंजीकरण सूची";
-    title.style.cssText = "text-align:center;margin:0 0 8px;font-size:20px;";
+    title.style.cssText =
+      "text-align:center;margin:0 0 8px;font-size:20px;";
     wrapper.appendChild(title);
 
     const generatedAt = document.createElement("p");
@@ -544,10 +576,11 @@ const TrainingRegistration = () => {
       "width:100%;border-collapse:collapse;font-size:11px;table-layout:fixed;";
     const headers = [
       "क्र.सं.",
-      "विषय",
+      "प्रशिक्षण",
       "माह",
       "केंद्र का नाम",
       "मोबाइल नंबर",
+      "आधार नंबर",
       "किसान का नाम",
       "पता",
     ];
@@ -646,7 +679,11 @@ const TrainingRegistration = () => {
         const values = Object.fromEntries(
           EXCEL_FIELDS.map((field) => {
             const columnIndex = headers.indexOf(field);
-            return [field, String(row[columnIndex] ?? "").trim()];
+            const rawValue = String(row[columnIndex] ?? "").trim();
+            if (field === "mobile_number" || field === "aadhaar_number") {
+              return [field, rawValue.replace(/\D/g, "")];
+            }
+            return [field, rawValue];
           }),
         );
         if (EXCEL_FIELDS.every((field) => !values[field])) return;
@@ -680,6 +717,13 @@ const TrainingRegistration = () => {
         if (!/^[6-9]\d{9}$/.test(values.mobile_number)) {
           errors.push(
             `पंक्ति ${rowNumber}: मोबाइल नंबर 10 अंकों का वैध नंबर होना चाहिए।`,
+          );
+          return;
+        }
+
+        if (!/^\d{12}$/.test(values.aadhaar_number)) {
+          errors.push(
+            `पंक्ति ${rowNumber}: आधार नंबर 12 अंकों का वैध नंबर होना चाहिए।`,
           );
           return;
         }
@@ -766,85 +810,85 @@ const TrainingRegistration = () => {
       )}
 
       <div className="d-flex flex-column flex-xl-row gap-3 justify-content-between align-items-xl-center p-3 mb-3 bg-white border rounded shadow-sm">
-          <h5 className="mb-0" style={{ fontSize: "18px" }}>
-            प्रशिक्षण पंजीकरण सूची
-          </h5>
-          <div className="d-flex flex-wrap gap-2">
-            <Button
-              style={BUTTON_STYLE}
-              variant="outline-success"
-              onClick={downloadExcelTemplate}
-              disabled={uploadingExcel}
-            >
-              <FaFileExcel className="me-2" />
-              Excel टेम्पलेट डाउनलोड
-            </Button>
-            <Button
-              style={BUTTON_STYLE}
-              variant="outline-success"
-              onClick={downloadExcelReport}
-              disabled={loading || records.length === 0 || uploadingExcel}
-            >
-              <FaFileExcel className="me-2" />
-              Excel रिपोर्ट डाउनलोड
-            </Button>
-            <Button
-              style={BUTTON_STYLE}
-              variant="outline-danger"
-              onClick={downloadPdfReport}
-              disabled={loading || records.length === 0 || exportingPdf}
-            >
-              {exportingPdf ? (
-                <>
-                  <Spinner animation="border" size="sm" className="me-2" />
-                  PDF बन रही है...
-                </>
-              ) : (
-                <>
-                  <FaFilePdf className="me-2" />
-                  PDF रिपोर्ट डाउनलोड
-                </>
-              )}
-            </Button>
-            <Form.Control
-              type="file"
-              accept=".xlsx,.xls"
-              onChange={handleExcelFile}
-              disabled={uploadingExcel || loadingCenters}
-              aria-label="प्रशिक्षण Excel फाइल अपलोड करें"
-              style={{ maxWidth: "250px" }}
-            />
-            <Button
-              style={BUTTON_STYLE}
-              variant="success"
-              onClick={handleExcelUpload}
-              disabled={
-                uploadingExcel || !excelRows.length || excelErrors.length > 0
-              }
-            >
-              {uploadingExcel ? (
-                <>
-                  <Spinner animation="border" size="sm" className="me-2" />
-                  अपलोड हो रहा है...
-                </>
-              ) : (
-                <>
-                  <FaFileExcel className="me-2" />
-                  {excelRows.length
-                    ? `${excelRows.length} पंक्तियां अपलोड करें`
-                    : "Excel अपलोड"}
-                </>
-              )}
-            </Button>
-            <Button
-              style={BUTTON_STYLE}
-              variant="primary"
-              onClick={openNewRegistrationTab}
-            >
-              <FaPlus className="me-2" />
-              नया पंजीकरण
-            </Button>
-          </div>
+        <h5 className="mb-0" style={{ fontSize: "18px" }}>
+          प्रशिक्षण पंजीकरण सूची
+        </h5>
+        <div className="d-flex flex-wrap gap-2">
+          <Button
+            style={BUTTON_STYLE}
+            variant="outline-success"
+            onClick={downloadExcelTemplate}
+            disabled={uploadingExcel}
+          >
+            <FaFileExcel className="me-2" />
+            Excel टेम्पलेट डाउनलोड
+          </Button>
+          <Button
+            style={BUTTON_STYLE}
+            variant="outline-success"
+            onClick={downloadExcelReport}
+            disabled={loading || records.length === 0 || uploadingExcel}
+          >
+            <FaFileExcel className="me-2" />
+            Excel रिपोर्ट डाउनलोड
+          </Button>
+          <Button
+            style={BUTTON_STYLE}
+            variant="outline-danger"
+            onClick={downloadPdfReport}
+            disabled={loading || records.length === 0 || exportingPdf}
+          >
+            {exportingPdf ? (
+              <>
+                <Spinner animation="border" size="sm" className="me-2" />
+                PDF बन रही है...
+              </>
+            ) : (
+              <>
+                <FaFilePdf className="me-2" />
+                PDF रिपोर्ट डाउनलोड
+              </>
+            )}
+          </Button>
+          <Form.Control
+            type="file"
+            accept=".xlsx,.xls"
+            onChange={handleExcelFile}
+            disabled={uploadingExcel || loadingCenters}
+            aria-label="प्रशिक्षण Excel फाइल अपलोड करें"
+            style={{ maxWidth: "250px" }}
+          />
+          <Button
+            style={BUTTON_STYLE}
+            variant="success"
+            onClick={handleExcelUpload}
+            disabled={
+              uploadingExcel || !excelRows.length || excelErrors.length > 0
+            }
+          >
+            {uploadingExcel ? (
+              <>
+                <Spinner animation="border" size="sm" className="me-2" />
+                अपलोड हो रहा है...
+              </>
+            ) : (
+              <>
+                <FaFileExcel className="me-2" />
+                {excelRows.length
+                  ? `${excelRows.length} पंक्तियां अपलोड करें`
+                  : "Excel अपलोड"}
+              </>
+            )}
+          </Button>
+          <Button
+            style={BUTTON_STYLE}
+            variant="primary"
+            onClick={openNewRegistrationTab}
+          >
+            <FaPlus className="me-2" />
+            नया पंजीकरण
+          </Button>
+        </div>
       </div>
       <Card className="shadow-sm">
         {(excelErrors.length > 0 || excelRows.length > 0) && (
@@ -867,321 +911,356 @@ const TrainingRegistration = () => {
           </Card.Body>
         )}
         <Card.Body>
-      <Tabs
-        activeKey={activeTab}
-        onSelect={(tab) => {
-          if (tab) setActiveTab(tab);
-        }}
-        className="mb-3"
-      >
-        <Tab
-          eventKey="new"
-          title={editingId !== null ? "पंजीकरण संपादित करें" : "नया पंजीकरण"}
-        >
-          <Card className="shadow-sm">
-            <Card.Header>
-              <h5 className="mb-0">
-                {editingId !== null
-                  ? "प्रशिक्षण पंजीकरण संपादित करें"
-                  : "नया प्रशिक्षण पंजीकरण"}
-              </h5>
-            </Card.Header>
-            <Card.Body>
-          <Form
-            id="training-registration-form"
-            onSubmit={handleSubmit}
-            noValidate
+          <Tabs
+            activeKey={activeTab}
+            onSelect={(tab) => {
+              if (tab) setActiveTab(tab);
+            }}
+            className="mb-3"
           >
-            <Row className="g-3">
-              <Col md={6}>
-                <Form.Group>
-                  <Form.Label>
-                    विषय <span className="text-danger">*</span>
-                  </Form.Label>
-                  <Form.Control
-                    name="subject"
-                    value={formData.subject}
-                    onChange={handleChange}
-                    placeholder="प्रशिक्षण का विषय"
-                    isInvalid={Boolean(fieldErrors.subject)}
-                    required
-                  />
-                  <Form.Control.Feedback type="invalid">
-                    {fieldErrors.subject}
-                  </Form.Control.Feedback>
-                </Form.Group>
-              </Col>
-              <Col md={6}>
-                <Form.Group>
-                  <Form.Label>
-                    माह <span className="text-danger">*</span>
-                  </Form.Label>
-                  <Form.Select
-                    name="month"
-                    value={formData.month}
-                    onChange={handleChange}
-                    isInvalid={Boolean(fieldErrors.month)}
-                    required
+            <Tab
+              eventKey="new"
+              title={
+                editingId !== null ? "पंजीकरण संपादित करें" : "नया पंजीकरण"
+              }
+            >
+              <Card className="shadow-sm">
+                <Card.Header>
+                  <h5 className="mb-0">
+                    {editingId !== null
+                      ? "प्रशिक्षण पंजीकरण संपादित करें"
+                      : "नया प्रशिक्षण पंजीकरण"}
+                  </h5>
+                </Card.Header>
+                <Card.Body>
+                  <Form
+                    id="training-registration-form"
+                    onSubmit={handleSubmit}
+                    noValidate
                   >
-                    <option value="">माह चुनें</option>
-                    {MONTHS.map((month) => (
-                      <option key={month[0]} value={month[0]}>
-                        {month[1]}
-                      </option>
-                    ))}
-                  </Form.Select>
-                  <Form.Control.Feedback type="invalid">
-                    {fieldErrors.month}
-                  </Form.Control.Feedback>
-                </Form.Group>
-              </Col>
-              <Col md={6}>
-                <Form.Group>
-                  <Form.Label>
-                    केंद्र का नाम <span className="text-danger">*</span>
-                  </Form.Label>
-                  <Form.Select
-                    name="centre_name"
-                    value={formData.centre_name}
-                    onChange={handleChange}
-                    disabled={loadingCenters}
-                    isInvalid={Boolean(fieldErrors.centre_name)}
-                    required
-                  >
-                    <option value="">-- केंद्र चुनें --</option>
-                    {centers.map((center) => (
-                      <option key={center} value={center}>
-                        {center}
-                      </option>
-                    ))}
-                  </Form.Select>
-                  {loadingCenters && (
-                    <Form.Text className="text-muted">
-                      केंद्र लोड हो रहे हैं...
-                    </Form.Text>
-                  )}
-                  <Form.Control.Feedback type="invalid">
-                    {fieldErrors.centre_name}
-                  </Form.Control.Feedback>
-                </Form.Group>
-              </Col>
-              <Col md={6}>
-                <Form.Group>
-                  <Form.Label>
-                    मोबाइल नंबर <span className="text-danger">*</span>
-                  </Form.Label>
-                  <Form.Control
-                    name="mobile_number"
-                    value={formData.mobile_number}
-                    onChange={handleChange}
-                    inputMode="numeric"
-                    maxLength={10}
-                    pattern="[6-9][0-9]{9}"
-                    placeholder="10 अंकों का मोबाइल नंबर"
-                    isInvalid={Boolean(fieldErrors.mobile_number)}
-                    required
-                  />
-                  <Form.Control.Feedback type="invalid">
-                    {fieldErrors.mobile_number}
-                  </Form.Control.Feedback>
-                </Form.Group>
-              </Col>
-              <Col md={6}>
-                <Form.Group>
-                  <Form.Label>
-                    किसान का नाम <span className="text-danger">*</span>
-                  </Form.Label>
-                  <Form.Control
-                    name="farmer_name"
-                    value={formData.farmer_name}
-                    onChange={handleChange}
-                    placeholder="किसान का नाम"
-                    isInvalid={Boolean(fieldErrors.farmer_name)}
-                    required
-                  />
-                  <Form.Control.Feedback type="invalid">
-                    {fieldErrors.farmer_name}
-                  </Form.Control.Feedback>
-                </Form.Group>
-              </Col>
-              <Col md={6}>
-                <Form.Group>
-                  <Form.Label>
-                    पता <span className="text-danger">*</span>
-                  </Form.Label>
-                  <Form.Control
-                    as="textarea"
-                    rows={2}
-                    name="address"
-                    value={formData.address}
-                    onChange={handleChange}
-                    placeholder="पूरा पता"
-                    isInvalid={Boolean(fieldErrors.address)}
-                    required
-                  />
-                  <Form.Control.Feedback type="invalid">
-                    {fieldErrors.address}
-                  </Form.Control.Feedback>
-                </Form.Group>
-              </Col>
-            </Row>
-            <div className="d-flex justify-content-end gap-2 mt-4">
-              <Button
-                style={BUTTON_STYLE}
-                type="button"
-                variant="secondary"
-                onClick={() => {
-                  resetForm();
-                  setMessage({ type: "", text: "" });
-                  setActiveTab("saved");
-                }}
-                disabled={submitting}
-              >
-                <FaTimes className="me-2" />
-                रद्द करें
-              </Button>
-              <Button
-                style={BUTTON_STYLE}
-                type="submit"
-                variant="primary"
-                disabled={submitting}
-              >
-                {submitting ? (
-                  <>
-                    <Spinner animation="border" size="sm" className="me-2" />
-                    सहेज रहे हैं...
-                  </>
-                ) : (
-                  <>
-                    <FaSave className="me-2" />
-                    {editingId !== null ? "अपडेट करें" : "सहेजें"}
-                  </>
-                )}
-              </Button>
-            </div>
-          </Form>
-            </Card.Body>
-          </Card>
-        </Tab>
-        <Tab
-          eventKey="saved"
-          title={`सेव किए गए पंजीकरण (${records.length})`}
-        >
-      <Card className="shadow-sm">
-        <Card.Body className="p-0">
-          <div className="table-responsive">
-            <div className="d-flex justify-content-between align-items-center p-3">
-              <Form.Check
-                type="checkbox"
-                label="सभी चुनें"
-                checked={
-                  records.length > 0 &&
-                  records.every((record) =>
-                    selectedIds.includes(getRecordId(record)),
-                  )
-                }
-                onChange={handleToggleAll}
-                disabled={loading || records.length === 0}
-              />
-              <Button
-                style={BUTTON_STYLE}
-                size="sm"
-                variant="danger"
-                onClick={handleDeleteSelected}
-                disabled={!selectedIds.length || submitting}
-              >
-                <FaTrash className="me-2" />
-                चयनित हटाएं ({selectedIds.length})
-              </Button>
-            </div>
-            <Table striped bordered hover className="mb-0 align-middle ">
-              <thead className="table-regi">
-                <tr>
-                  <th>
-                    <span className="visually-hidden">चुनें</span>
-                  </th>
-                  <th>क्र.सं.</th>
-                  <th>विषय</th>
-                  <th>माह</th>
-                  <th>केंद्र का नाम</th>
-                  <th>मोबाइल नंबर</th>
-                  <th>किसान का नाम</th>
-                  <th>पता</th>
-                  <th>कार्य</th>
-                </tr>
-              </thead>
-              <tbody>
-                {loading ? (
-                  <tr>
-                    <td colSpan={9} className="text-center py-4">
-                      <Spinner animation="border" size="sm" className="me-2" />
-                      डेटा लोड हो रहा है...
-                    </td>
-                  </tr>
-                ) : records.length === 0 ? (
-                  <tr>
-                    <td colSpan={9} className="text-center py-4">
-                      कोई प्रशिक्षण पंजीकरण उपलब्ध नहीं है।
-                    </td>
-                  </tr>
-                ) : (
-                  records.map((record, index) => (
-                    <tr key={getRecordId(record) ?? index}>
-                      <td>
-                        {getRecordId(record) !== null &&
-                          getRecordId(record) !== undefined && (
-                            <Form.Check
-                              type="checkbox"
-                              aria-label={`${record.farmer_name || "पंजीकरण"} चुनें`}
-                              checked={selectedIds.includes(getRecordId(record))}
-                              onChange={() =>
-                                handleToggleSelected(getRecordId(record))
-                              }
-                              disabled={submitting}
-                            />
+                    <Row className="g-3">
+                      <Col md={6}>
+                        <Form.Group>
+                          <Form.Label>
+                            प्रशिक्षण <span className="text-danger">*</span>
+                          </Form.Label>
+                          <Form.Control
+                            name="subject"
+                            value={formData.subject}
+                            onChange={handleChange}
+                            placeholder="प्रशिक्षण का प्रशिक्षण"
+                            isInvalid={Boolean(fieldErrors.subject)}
+                            required
+                          />
+                          <Form.Control.Feedback type="invalid">
+                            {fieldErrors.subject}
+                          </Form.Control.Feedback>
+                        </Form.Group>
+                      </Col>
+                      <Col md={6}>
+                        <Form.Group>
+                          <Form.Label>
+                            माह <span className="text-danger">*</span>
+                          </Form.Label>
+                          <Form.Select
+                            name="month"
+                            value={formData.month}
+                            onChange={handleChange}
+                            isInvalid={Boolean(fieldErrors.month)}
+                            required
+                          >
+                            <option value="">माह चुनें</option>
+                            {MONTHS.map((month) => (
+                              <option key={month[0]} value={month[0]}>
+                                {month[1]}
+                              </option>
+                            ))}
+                          </Form.Select>
+                          <Form.Control.Feedback type="invalid">
+                            {fieldErrors.month}
+                          </Form.Control.Feedback>
+                        </Form.Group>
+                      </Col>
+                      <Col md={6}>
+                        <Form.Group>
+                          <Form.Label>
+                            केंद्र का नाम <span className="text-danger">*</span>
+                          </Form.Label>
+                          <Form.Select
+                            name="centre_name"
+                            value={formData.centre_name}
+                            onChange={handleChange}
+                            disabled={loadingCenters}
+                            isInvalid={Boolean(fieldErrors.centre_name)}
+                            required
+                          >
+                            <option value="">-- केंद्र चुनें --</option>
+                            {centers.map((center) => (
+                              <option key={center} value={center}>
+                                {center}
+                              </option>
+                            ))}
+                          </Form.Select>
+                          {loadingCenters && (
+                            <Form.Text className="text-muted">
+                              केंद्र लोड हो रहे हैं...
+                            </Form.Text>
                           )}
-                      </td>
-                      <td>{index + 1}</td>
-                      <td>{record.subject}</td>
-                      <td>{record.month}</td>
-                      <td>{record.centre_name}</td>
-                      <td>{record.mobile_number}</td>
-                      <td>{record.farmer_name}</td>
-                      <td>{record.address}</td>
-                      <td>
-                        <div className="d-flex gap-2">
-                          <Button
-                            style={BUTTON_STYLE}
-                            size="sm"
-                            variant="outline-primary"
-                            onClick={() => handleEdit(record)}
-                            disabled={submitting}
-                          >
-                            <FaEdit className="me-1" />
-                            संपादित करें
-                          </Button>
-                          <Button
-                            style={BUTTON_STYLE}
-                            size="sm"
-                            variant="outline-danger"
-                            onClick={() => handleDelete(record)}
-                            disabled={submitting}
-                          >
-                            <FaTrash className="me-1" />
-                            हटाएं
-                          </Button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </Table>
-          </div>
-        </Card.Body>
-      </Card>
-        </Tab>
-      </Tabs>
+                          <Form.Control.Feedback type="invalid">
+                            {fieldErrors.centre_name}
+                          </Form.Control.Feedback>
+                        </Form.Group>
+                      </Col>
+                      <Col md={6}>
+                        <Form.Group>
+                          <Form.Label>
+                            मोबाइल नंबर <span className="text-danger">*</span>
+                          </Form.Label>
+                          <Form.Control
+                            name="mobile_number"
+                            value={formData.mobile_number}
+                            onChange={handleChange}
+                            inputMode="numeric"
+                            maxLength={10}
+                            pattern="[6-9][0-9]{9}"
+                            placeholder="10 अंकों का मोबाइल नंबर"
+                            isInvalid={Boolean(fieldErrors.mobile_number)}
+                            required
+                          />
+                          <Form.Control.Feedback type="invalid">
+                            {fieldErrors.mobile_number}
+                          </Form.Control.Feedback>
+                        </Form.Group>
+                      </Col>
+                      <Col md={6}>
+                        <Form.Group>
+                          <Form.Label>
+                            आधार नंबर <span className="text-danger">*</span>
+                          </Form.Label>
+                          <Form.Control
+                            name="aadhaar_number"
+                            value={formData.aadhaar_number}
+                            onChange={handleChange}
+                            inputMode="numeric"
+                            maxLength={12}
+                            pattern="[0-9]{12}"
+                            placeholder="12 अंकों का आधार नंबर"
+                            isInvalid={Boolean(fieldErrors.aadhaar_number)}
+                            required
+                          />
+                          <Form.Control.Feedback type="invalid">
+                            {fieldErrors.aadhaar_number}
+                          </Form.Control.Feedback>
+                        </Form.Group>
+                      </Col>
+                      <Col md={6}>
+                        <Form.Group>
+                          <Form.Label>
+                            किसान का नाम <span className="text-danger">*</span>
+                          </Form.Label>
+                          <Form.Control
+                            name="farmer_name"
+                            value={formData.farmer_name}
+                            onChange={handleChange}
+                            placeholder="किसान का नाम"
+                            isInvalid={Boolean(fieldErrors.farmer_name)}
+                            required
+                          />
+                          <Form.Control.Feedback type="invalid">
+                            {fieldErrors.farmer_name}
+                          </Form.Control.Feedback>
+                        </Form.Group>
+                      </Col>
+                      <Col md={6}>
+                        <Form.Group>
+                          <Form.Label>
+                            पता <span className="text-danger">*</span>
+                          </Form.Label>
+                          <Form.Control
+                            as="textarea"
+                            rows={2}
+                            name="address"
+                            value={formData.address}
+                            onChange={handleChange}
+                            placeholder="पूरा पता"
+                            isInvalid={Boolean(fieldErrors.address)}
+                            required
+                          />
+                          <Form.Control.Feedback type="invalid">
+                            {fieldErrors.address}
+                          </Form.Control.Feedback>
+                        </Form.Group>
+                      </Col>
+                    </Row>
+                    <div className="d-flex justify-content-end gap-2 mt-4">
+                      <Button
+                        style={BUTTON_STYLE}
+                        type="button"
+                        variant="secondary"
+                        onClick={() => {
+                          resetForm();
+                          setMessage({ type: "", text: "" });
+                          setActiveTab("saved");
+                        }}
+                        disabled={submitting}
+                      >
+                        <FaTimes className="me-2" />
+                        रद्द करें
+                      </Button>
+                      <Button
+                        style={BUTTON_STYLE}
+                        type="submit"
+                        variant="primary"
+                        disabled={submitting}
+                      >
+                        {submitting ? (
+                          <>
+                            <Spinner
+                              animation="border"
+                              size="sm"
+                              className="me-2"
+                            />
+                            सहेज रहे हैं...
+                          </>
+                        ) : (
+                          <>
+                            <FaSave className="me-2" />
+                            {editingId !== null ? "अपडेट करें" : "सहेजें"}
+                          </>
+                        )}
+                      </Button>
+                    </div>
+                  </Form>
+                </Card.Body>
+              </Card>
+            </Tab>
+            <Tab
+              eventKey="saved"
+              title={`सेव किए गए पंजीकरण (${records.length})`}
+            >
+              <Card className="shadow-sm">
+                <Card.Body className="p-0">
+                  <div className="table-responsive">
+                    <div className="d-flex justify-content-between align-items-center p-3">
+                      <Form.Check
+                        type="checkbox"
+                        label="सभी चुनें"
+                        checked={
+                          records.length > 0 &&
+                          records.every((record) =>
+                            selectedIds.includes(getRecordId(record)),
+                          )
+                        }
+                        onChange={handleToggleAll}
+                        disabled={loading || records.length === 0}
+                      />
+                      <Button
+                        style={BUTTON_STYLE}
+                        size="sm"
+                        variant="danger"
+                        onClick={handleDeleteSelected}
+                        disabled={!selectedIds.length || submitting}
+                      >
+                        <FaTrash className="me-2" />
+                        चयनित हटाएं ({selectedIds.length})
+                      </Button>
+                    </div>
+                    <Table striped bordered hover className="mb-0 align-middle ">
+                      <thead className="table-regi">
+                        <tr>
+                          <th>
+                            <span className="visually-hidden">चुनें</span>
+                          </th>
+                          <th>क्र.सं.</th>
+                          <th>प्रशिक्षण</th>
+                          <th>माह</th>
+                          <th>केंद्र का नाम</th>
+                          <th>मोबाइल नंबर</th>
+                          <th>आधार नंबर</th>
+                          <th>किसान का नाम</th>
+                          <th>पता</th>
+                          <th>कार्य</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {loading ? (
+                          <tr>
+                            <td colSpan={10} className="text-center py-4">
+                              <Spinner
+                                animation="border"
+                                size="sm"
+                                className="me-2"
+                              />
+                              डेटा लोड हो रहा है...
+                            </td>
+                          </tr>
+                        ) : records.length === 0 ? (
+                          <tr>
+                            <td colSpan={10} className="text-center py-4">
+                              कोई प्रशिक्षण पंजीकरण उपलब्ध नहीं है।
+                            </td>
+                          </tr>
+                        ) : (
+                          records.map((record, index) => (
+                            <tr key={getRecordId(record) ?? index}>
+                              <td>
+                                {getRecordId(record) !== null &&
+                                  getRecordId(record) !== undefined && (
+                                    <Form.Check
+                                      type="checkbox"
+                                      aria-label={`${record.farmer_name || "पंजीकरण"} चुनें`}
+                                      checked={selectedIds.includes(
+                                        getRecordId(record),
+                                      )}
+                                      onChange={() =>
+                                        handleToggleSelected(getRecordId(record))
+                                      }
+                                      disabled={submitting}
+                                    />
+                                  )}
+                              </td>
+                              <td>{index + 1}</td>
+                              <td>{record.subject}</td>
+                              <td>{record.month}</td>
+                              <td>{record.centre_name}</td>
+                              <td>{record.mobile_number}</td>
+                              <td>{record.aadhaar_number}</td>
+                              <td>{record.farmer_name}</td>
+                              <td>{record.address}</td>
+                              <td>
+                                <div className="d-flex gap-2">
+                                  <Button
+                                    style={BUTTON_STYLE}
+                                    size="sm"
+                                    variant="outline-primary"
+                                    onClick={() => handleEdit(record)}
+                                    disabled={submitting}
+                                  >
+                                    <FaEdit className="me-1" />
+                                    संपादित करें
+                                  </Button>
+                                  <Button
+                                    style={BUTTON_STYLE}
+                                    size="sm"
+                                    variant="outline-danger"
+                                    onClick={() => handleDelete(record)}
+                                    disabled={submitting}
+                                  >
+                                    <FaTrash className="me-1" />
+                                    हटाएं
+                                  </Button>
+                                </div>
+                              </td>
+                            </tr>
+                          ))
+                        )}
+                      </tbody>
+                    </Table>
+                  </div>
+                </Card.Body>
+              </Card>
+            </Tab>
+          </Tabs>
         </Card.Body>
       </Card>
     </Container>
