@@ -22,7 +22,7 @@ import {
   FaTrash,
 } from "react-icons/fa";
 import * as XLSX from "xlsx";
-import html2pdf from "html2pdf.js";
+import { downloadTrainingRegistrationPdf } from "../../utils/trainingRegistrationPdf";
 
 const API_URL =
   "https://dhotehri.in/tehrihorticulture/tehrihorticulture_backend/api/training/";
@@ -55,7 +55,7 @@ const EXCEL_FIELDS = [
 ];
 
 const FIELD_LABELS = {
-  subject: "प्रशिक्षण",
+  subject: "प्रशिक्षण का विषय",
   month: "माह",
   centre_name: "केंद्र का नाम",
   mobile_number: "मोबाइल नंबर",
@@ -237,7 +237,7 @@ const TrainingRegistration = () => {
   const validateForm = () => {
     const errors = {};
     const requiredFields = [
-      ["subject", "प्रशिक्षण"],
+      ["subject", "प्रशिक्षण का विषय"],
       ["month", "माह"],
       ["centre_name", "केंद्र का नाम"],
       ["mobile_number", "मोबाइल नंबर"],
@@ -507,7 +507,7 @@ const TrainingRegistration = () => {
   const getReportRows = () =>
     records.map((record, index) => ({
       "क्र.सं.": index + 1,
-      प्रशिक्षण: record.subject ?? "",
+    "प्रशिक्षण का विषय": record.subject ?? "",
       माह: record.month ?? "",
       "केंद्र का नाम": record.centre_name ?? "",
       "मोबाइल नंबर": record.mobile_number ?? "",
@@ -555,76 +555,8 @@ const TrainingRegistration = () => {
 
     setExportingPdf(true);
     setMessage({ type: "", text: "" });
-    const wrapper = document.createElement("div");
-    wrapper.style.cssText =
-      "background:#fff;color:#222;padding:16px;width:1180px;font-family:Poppins,sans-serif;";
-
-    const title = document.createElement("h2");
-    title.textContent = "प्रशिक्षण पंजीकरण सूची";
-    title.style.cssText =
-      "text-align:center;margin:0 0 8px;font-size:20px;";
-    wrapper.appendChild(title);
-
-    const generatedAt = document.createElement("p");
-    generatedAt.textContent = `रिपोर्ट दिनांक: ${new Date().toLocaleDateString("hi-IN")}`;
-    generatedAt.style.cssText =
-      "text-align:right;margin:0 0 12px;font-size:11px;";
-    wrapper.appendChild(generatedAt);
-
-    const table = document.createElement("table");
-    table.style.cssText =
-      "width:100%;border-collapse:collapse;font-size:11px;table-layout:fixed;";
-    const headers = [
-      "क्र.सं.",
-      "प्रशिक्षण",
-      "माह",
-      "केंद्र का नाम",
-      "मोबाइल नंबर",
-      "आधार नंबर",
-      "किसान का नाम",
-      "पता",
-    ];
-    const tableHead = document.createElement("thead");
-    const headerRow = document.createElement("tr");
-    headers.forEach((text) => {
-      const cell = document.createElement("th");
-      cell.textContent = text;
-      cell.style.cssText =
-        "border:1px solid #777;padding:6px;background:#e8eef5;color:#000;text-align:center;";
-      cell.style.setProperty("color", "#000", "important");
-      headerRow.appendChild(cell);
-    });
-    tableHead.appendChild(headerRow);
-    table.appendChild(tableHead);
-
-    const tableBody = document.createElement("tbody");
-    getReportRows().forEach((row) => {
-      const tableRow = document.createElement("tr");
-      headers.forEach((header) => {
-        const cell = document.createElement("td");
-        cell.textContent = String(row[header] ?? "");
-        cell.style.cssText =
-          "border:1px solid #999;padding:5px;vertical-align:top;word-break:break-word;";
-        tableRow.appendChild(cell);
-      });
-      tableBody.appendChild(tableRow);
-    });
-    table.appendChild(tableBody);
-    wrapper.appendChild(table);
-    document.body.appendChild(wrapper);
-
     try {
-      await html2pdf()
-        .set({
-          margin: 8,
-          filename: `Training_Registrations_${new Date().toISOString().slice(0, 10)}.pdf`,
-          image: { type: "jpeg", quality: 0.98 },
-          html2canvas: { scale: 2, useCORS: true, backgroundColor: "#fff" },
-          jsPDF: { unit: "mm", format: "a4", orientation: "landscape" },
-          pagebreak: { mode: ["css", "legacy"] },
-        })
-        .from(wrapper)
-        .save();
+      await downloadTrainingRegistrationPdf(getReportRows());
     } catch (error) {
       console.error("downloadTrainingPdfReport:", error);
       setMessage({
@@ -632,7 +564,6 @@ const TrainingRegistration = () => {
         text: "PDF रिपोर्ट डाउनलोड नहीं हो सकी।",
       });
     } finally {
-      if (document.body.contains(wrapper)) document.body.removeChild(wrapper);
       setExportingPdf(false);
     }
   };
@@ -942,13 +873,13 @@ const TrainingRegistration = () => {
                       <Col md={6}>
                         <Form.Group>
                           <Form.Label>
-                            प्रशिक्षण <span className="text-danger">*</span>
+                            प्रशिक्षण का विषय <span className="text-danger">*</span>
                           </Form.Label>
                           <Form.Control
                             name="subject"
                             value={formData.subject}
                             onChange={handleChange}
-                            placeholder="प्रशिक्षण का प्रशिक्षण"
+                            placeholder="प्रशिक्षण का विषय"
                             isInvalid={Boolean(fieldErrors.subject)}
                             required
                           />
@@ -1172,7 +1103,7 @@ const TrainingRegistration = () => {
                             <span className="visually-hidden">चुनें</span>
                           </th>
                           <th>क्र.सं.</th>
-                          <th>प्रशिक्षण</th>
+                          <th>प्रशिक्षण का विषय</th>
                           <th>माह</th>
                           <th>केंद्र का नाम</th>
                           <th>मोबाइल नंबर</th>
