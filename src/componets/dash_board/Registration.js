@@ -137,16 +137,16 @@ const vidhanSabhaOptions = [
 const billingTableColumns = [
   { key: "center_name", label: "केंद्र का नाम" },
   { key: "scheme_name", label: "क्रय योजना का नाम" },
- 
+  { key: "source_of_receipt", label: "सप्लायर" },
   { key: "investment_name", label: "मद का नाम" },
   { key: "sub_investment_name", label: "उप-मद का नाम" },
   { key: "unit", label: "इकाई" },
   { key: "allocated_quantity", label: "आवंटित मात्रा " },
-  { key: "rate", label: "कृषक अंश धनराशि (प्रति इकाई)\n(प्रति इकाई)" },
-  { key: "farmer_selling_rate", label: "राज्य सहायता धनराशि (प्रति इकाई)\n(प्रति इकाई)" },
+  { key: "rate", label: "क्रय दर\n(प्रति इकाई)" },
+  { key: "farmer_selling_rate", label: "कृषक विक्रय दर\n(प्रति इकाई)" },
   { key: "farmer_subsidy_rate", label: "कृषक अनुदान दर\n(प्रति इकाई)" },
   { key: "amount_of_farmer_share", label: "कृषक अंश\n(रु0)" },
-  { key: "amount_of_subsidy", label: "अनुदान राशि\n(रु0)" },
+  { key: "amount_of_subsidy", label: "राज्य सहायता\n(रु0)" },
   { key: "total_amount", label: "कुल राशि\n(रु0)" },
   { key: "anudan_name", label: "अनुदान वहन योजना" },
   { key: "remark", label: "टिप्पणी" },
@@ -163,7 +163,10 @@ const billingTableColumnMapping = {
     header: "क्रय योजना का नाम",
     accessor: (item) => item.scheme_name || "",
   },
- 
+  source_of_receipt: {
+    header: "सप्लायर",
+    accessor: (item) => item.source_of_receipt || "",
+  },
   investment_name: {
     header: "मद का नाम",
     accessor: (item) => item.investment_name || "",
@@ -181,11 +184,11 @@ const billingTableColumnMapping = {
     accessor: (item) => item.allocated_quantity ?? "",
   },
   rate: {
-    header: "कृषक अंश धनराशि\n(प्रति इकाई)",
+    header: "क्रय दर\n(प्रति इकाई)",
     accessor: (item) => item.rate ?? "",
   },
   farmer_selling_rate: {
-    header: "राज्य सहायता धनराशि \n(प्रति इकाई)",
+    header: "कृषक विक्रय दर\n(प्रति इकाई)",
     accessor: (item) => item.farmer_selling_rate ?? "",
   },
   farmer_subsidy_rate: {
@@ -197,7 +200,7 @@ const billingTableColumnMapping = {
     accessor: (item) => item.amount_of_farmer_share ?? 0,
   },
   amount_of_subsidy: {
-    header: "अनुदान राशि\n(रु0)",
+    header: "राज्य सहायता\n(रु0)",
     accessor: (item) => item.amount_of_subsidy ?? 0,
   },
   total_amount: {
@@ -224,19 +227,19 @@ const billingTableColumnMapping = {
 
 // Hindi translations for form
 const translations = {
- 
+  pageTitle: "सप्लायर डेटा एंट्री",
   centerName: "केंद्र का नाम",
   investmentName: "मद का नाम",
   subInvestmentName: "उप-मद का नाम",
   unit: "इकाई",
   allocatedQuantity: "आवंटित मात्रा ",
-  rate: "कृषक अंश धनराशि\n(प्रति इकाई)",
-  farmerSellingRate: "कृषक अंश धनराशि\n(प्रति इकाई)",
-  farmerSubsidyRate: "राज्य सहायता धनराशि\n(प्रति इकाई)",
- 
+  rate: "क्रय दर\n(प्रति इकाई)",
+  farmerSellingRate: "कृषक विक्रय दर\n(प्रति इकाई)",
+  farmerSubsidyRate: "कृषक अनुदान दर\n(प्रति इकाई)",
+  sourceOfReceipt: "सप्लायर",
   schemeName: "क्रय योजना का नाम",
   amountOfFarmerShare: "कृषक अंश\n(रु0)",
-  amountOfSubsidy: "अनुदान राशि\n(रु0)",
+  amountOfSubsidy: "राज्य सहायता\n(रु0)",
   totalAmount: "कुल राशि\n(रु0)",
   anudanName: "अनुदान वहन योजना",
   remark: "टिप्पणी",
@@ -1330,16 +1333,16 @@ const Registration = () => {
       const headers = [
         "केंद्र का नाम",
         "क्रय योजना का नाम",
-      
+        "सप्लायर",
         "मद का नाम",
         "उप-मद का नाम",
         "इकाई",
         "आवंटित मात्रा ",
-        "कृषक अंश धनराशि\n(प्रति इकाई)",
-        "कृषक विकृषक अंश धनराशि\n(प्रति इकाई)",
+        "क्रय दर\n(प्रति इकाई)",
+        "कृषक विक्रय दर\n(प्रति इकाई)",
         "कृषक अनुदान दर\n(प्रति इकाई)",
-       
-        "अनुदान राशि\n(रु0)",
+        "कृषक अंश\n(रु0)",
+        "राज्य सहायता\n(रु0)",
         "कुल राशि\n(रु0)",
         "अनुदान वहन योजना",
         "टिप्पणी",
@@ -1875,7 +1878,9 @@ const Registration = () => {
     if (
       !rowData.source_of_receipt ||
       !rowData.source_of_receipt.toString().trim()
-    ) 
+    ) {
+      errors.push(`Row ${rowIndex}: सप्लायर आवश्यक है`);
+    }
     if (!rowData.scheme_name || !rowData.scheme_name.toString().trim()) {
       errors.push(`Row ${rowIndex}: योजना का नाम आवश्यक है`);
     }
@@ -2136,7 +2141,13 @@ const Registration = () => {
                 row[headerMapping["scheme_name"]] ||
                 ""
               )
-               
+                .toString()
+                .trim(),
+              source_of_receipt: (
+                row[headerMapping["सप्लायर"]] ||
+                row[headerMapping["source_of_receipt"]] ||
+                ""
+              )
                 .toString()
                 .trim(),
               investment_name: (
@@ -2170,22 +2181,6 @@ const Registration = () => {
                 ),
               ),
              
-              farmer_selling_rate: roundTo2Decimals(
-                getExcelCell(
-                  row,
-                  "कृषक अंश धनराशि",
-                  "कृषक विकृषक अंश धनराशि\n(प्रति इकाई)",
-                  "farmer_selling_rate",
-                ),
-              ),
-              farmer_subsidy_rate: roundTo2Decimals(
-                getExcelCell(
-                  row,
-                  "कृषक अनुदान दर (प्रति इकाई)",
-                  "कृषक अनुदान दर\n(प्रति इकाई)",
-                  "farmer_subsidy_rate",
-                ),
-              ),
               amount_of_farmer_share: roundTo2Decimals(
                 getExcelCell(
                   row,
@@ -2198,8 +2193,8 @@ const Registration = () => {
               amount_of_subsidy: roundTo2Decimals(
                 getExcelCell(
                   row,
-                  "अनुदान राशि (रु0)",
-                  "अनुदान राशि\n(रु0)",
+                  "राज्य सहायता (रु0)",
+                  "राज्य सहायता\n(रु0)",
                   "सब्सिडी राशि",
                   "amount_of_subsidy",
                 ),
@@ -2934,18 +2929,18 @@ const Registration = () => {
                 <ul className="mb-0">
                   <li>कृपया सही फॉर्मेट में Excel फाइल अपलोड करें</li>
                   <li>
-                    <strong>अनिवार्य फ़ील्ड:</strong> केंद्र का नाम, क्रय योजना का नाम,
-                    मद का नाम, उप-मद का नाम, इकाई, आवंटित मात्रा ,
-                    कृषक अंश धनराशि, कृषक अनुदान दर (प्रति इकाई), कृषक अंश,
-                    अनुदान राशि, कुल राशि, अनुदान वहन योजना, टिप्पणी, पंजीकरण तिथि
+                    <strong>अनिवार्य फ़ील्ड:</strong> केंद्र का नाम, क्रय योजना का नाम, सप्लायर,
+                    मद का नाम, उप-मद का नाम, इकाई, आवंटित मात्रा , क्रय दर (प्रति इकाई),
+                    कृषक विक्रय दर (प्रति इकाई), कृषक अनुदान दर (प्रति इकाई), कृषक अंश,
+                    राज्य सहायता, कुल राशि, अनुदान वहन योजना, टिप्पणी, पंजीकरण तिथि
                   </li>
                   <li>
                     <strong>स्वचालित:</strong> विकास खंड और विधानसभा स्वचालित
                     रूप से बैकएंड से सेट किए जाते हैं (Excel में शामिल न करें)
                   </li>
                   <li>
-                    आवंटित मात्रा , कृषक अंश धनराशि, कृषक विकृषक अंश धनराशि, कृषक अनुदान दर, कृषक अंश,
-                    अनुदान राशि और कुल राशि संख्यात्मक होनी चाहिए
+                    आवंटित मात्रा , क्रय दर, कृषक विक्रय दर, कृषक अनुदान दर, कृषक अंश,
+                    राज्य सहायता और कुल राशि संख्यात्मक होनी चाहिए
                   </li>
                   <li>डाउनलोड टेम्पलेट बटन का उपयोग करें सही फॉर्मेट के लिए</li>
                 </ul>
@@ -3258,55 +3253,9 @@ const Registration = () => {
                         </Form.Control.Feedback>
                       </Form.Group>
                     </Col>
-                   
-                    <Col xs={12} sm={6} md={2}>
-                      <Form.Group
-                        className="mb-2"
-                        controlId="farmer_selling_rate"
-                      >
-                        <Form.Label className="small-fonts fw-bold">
-                          {translations.farmerSellingRate}
-                        </Form.Label>
-                        <Form.Control
-                          type="number"
-                          step="0.01"
-                          min="0"
-                          name="farmer_selling_rate"
-                          value={formData.farmer_selling_rate}
-                          onChange={handleChange}
-                          isInvalid={!!errors.farmer_selling_rate}
-                          className="compact-input"
-                          placeholder="कृषक विकृषक अंश धनराशि दर्ज करें"
-                        />
-                        <Form.Control.Feedback type="invalid">
-                          {errors.farmer_selling_rate}
-                        </Form.Control.Feedback>
-                      </Form.Group>
-                    </Col>
-                    <Col xs={12} sm={6} md={2}>
-                      <Form.Group
-                        className="mb-2"
-                        controlId="farmer_subsidy_rate"
-                      >
-                        <Form.Label className="small-fonts fw-bold">
-                          {translations.farmerSubsidyRate}
-                        </Form.Label>
-                        <Form.Control
-                          type="number"
-                          step="0.01"
-                          min="0"
-                          name="farmer_subsidy_rate"
-                          value={formData.farmer_subsidy_rate}
-                          onChange={handleChange}
-                          isInvalid={!!errors.farmer_subsidy_rate}
-                          className="compact-input"
-                          placeholder="कृषक अनुदान दर दर्ज करें"
-                        />
-                        <Form.Control.Feedback type="invalid">
-                          {errors.farmer_subsidy_rate}
-                        </Form.Control.Feedback>
-                      </Form.Group>
-                    </Col>
+                    
+                    
+                  
                   </Row>
                   <Row>
                    
@@ -3437,7 +3386,29 @@ const Registration = () => {
                         )}
                       </Form.Group>
                     </Col>
-                   
+                    <Col xs={12} sm={6} md={2}>
+                      <Form.Group
+                        className="mb-2"
+                        controlId="amount_of_farmer_share"
+                      >
+                        <Form.Label className="small-fonts fw-bold">
+                          {translations.amountOfFarmerShare}
+                        </Form.Label>
+                        <Form.Control
+                          type="number"
+                          step="0.01"
+                          name="amount_of_farmer_share"
+                          value={formData.amount_of_farmer_share}
+                          onChange={handleChange}
+                          isInvalid={!!errors.amount_of_farmer_share}
+                          className="compact-input"
+                          placeholder="कृषक अंश दर्ज करें"
+                        />
+                        <Form.Control.Feedback type="invalid">
+                          {errors.amount_of_farmer_share}
+                        </Form.Control.Feedback>
+                      </Form.Group>
+                    </Col>
                     <Col xs={12} sm={6} md={2}>
                       <Form.Group
                         className="mb-2"
@@ -3454,7 +3425,7 @@ const Registration = () => {
                           onChange={handleChange}
                           isInvalid={!!errors.amount_of_subsidy}
                           className="compact-input"
-                          placeholder="अनुदान राशि दर्ज करें"
+                          placeholder="राज्य सहायता दर्ज करें"
                         />
                         <Form.Control.Feedback type="invalid">
                           {errors.amount_of_subsidy}
@@ -3483,25 +3454,7 @@ const Registration = () => {
                         </Form.Control.Feedback>
                       </Form.Group>
                     </Col>
-                    <Col xs={12} sm={6} md={2}>
-                      <Form.Group className="mb-2" controlId="anudan_name">
-                        <Form.Label className="small-fonts fw-bold">
-                          {translations.anudanName}
-                        </Form.Label>
-                        <Form.Control
-                          type="text"
-                          name="anudan_name"
-                          value={formData.anudan_name}
-                          onChange={handleChange}
-                          isInvalid={!!errors.anudan_name}
-                          className="compact-input"
-                          placeholder="अनुदान वहन योजना दर्ज करें"
-                        />
-                        <Form.Control.Feedback type="invalid">
-                          {errors.anudan_name}
-                        </Form.Control.Feedback>
-                      </Form.Group>
-                    </Col>
+                  
                     <Col xs={12} sm={6} md={2}>
                       <Form.Group className="mb-2" controlId="remark">
                         <Form.Label className="small-fonts fw-bold">
