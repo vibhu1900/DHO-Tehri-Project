@@ -132,7 +132,7 @@ const beneficiariesTableColumns = [
   { key: "unit", label: "इकाई" },
   { key: "quantity", label: "मात्रा" },
   { key: "rate", label: "दर" },
-  { key: "amount", label: "देय अनुदान राशि" },
+  { key: "amount", label: "राज्य सहायता राशि" },
   { key: "beneficiary_reg_date", label: "पंजीकरण तिथि" },
 ];
 
@@ -176,7 +176,7 @@ const beneficiariesTableColumnMapping = {
   quantity: { header: "मात्रा", accessor: (item) => item.quantity },
   unit: { header: "इकाई", accessor: (item) => item.unit },
   rate: { header: "दर", accessor: (item) => item.rate },
-  amount: { header: "देय अनुदान राशि", accessor: (item) => item.amount },
+  amount: { header: "राज्य सहायता राशि", accessor: (item) => item.amount },
   beneficiary_reg_date: {
     header: "पंजीकरण तिथि",
     accessor: (item) => convertToDisplayFormat(item.beneficiary_reg_date) || "",
@@ -200,7 +200,7 @@ const translations = {
   unit: "इकाई",
   quantity: "मात्रा",
   rate: "दर",
-  amount: "देय अनुदान राशि",
+  amount: "राज्य सहायता राशि",
   aadhaarNumber: "आधार नंबर",
   bankAccountNumber: "बैंक खाता नंबर",
   ifscCode: "IFSC कोड",
@@ -1450,7 +1450,7 @@ const KrishiRegistration = () => {
                     minWidth: "100px",
                   }}
                 >
-                  कुल देय अनुदान राशि (₹)
+                  कुल राज्य सहायता राशि (₹)
                 </th>
                 {secondaryKeys.map((key) => (
                   <th
@@ -1482,7 +1482,7 @@ const KrishiRegistration = () => {
                       className="text-center"
                       style={{ ...stickyHeaderStyle, minWidth: "70px" }}
                     >
-                      देय अनुदान राशि (₹)
+                      राज्य सहायता राशि (₹)
                     </th>
                   </React.Fragment>
                 ))}
@@ -1834,7 +1834,7 @@ const KrishiRegistration = () => {
           इकाई: "नग",
           मात्रा: 50,
           दर: 25,
-          "देय अनुदान राशि": 1250,
+          "राज्य सहायता राशि": 1250,
           "पंजीकरण तिथि": today,
         },
       ];
@@ -2471,7 +2471,7 @@ const KrishiRegistration = () => {
       rowData.amount !== undefined
     ) {
       if (isNaN(parseFloat(rowData.amount))) {
-        errors.push(`Row ${rowIndex}: देय अनुदान राशि एक संख्या होनी चाहिए`);
+        errors.push(`Row ${rowIndex}: राज्य सहायता राशि एक संख्या होनी चाहिए`);
       }
     }
 
@@ -2741,10 +2741,10 @@ const KrishiRegistration = () => {
                   ? roundTo2Decimals(getCell(row, ["दर", "rate"]) || 0)
                   : 0,
                 amount: Number.isFinite(
-                  Number(getCell(row, ["देय अनुदान राशि", "amount"]) || 0),
+                  Number(getCell(row, ["राज्य सहायता राशि", "amount"]) || 0),
                 )
                   ? roundTo2Decimals(
-                      getCell(row, ["देय अनुदान राशि", "amount"]) || 0,
+                      getCell(row, ["राज्य सहायता राशि", "amount"]) || 0,
                     )
                   : 0,
                 original_beneficiary_reg_date:
@@ -3545,7 +3545,7 @@ const KrishiRegistration = () => {
                         <th>इकाई</th>
                         <th>मात्रा</th>
                         <th>दर</th>
-                        <th>देय अनुदान राशि</th>
+                        <th>राज्य सहायता राशि</th>
                         <th>पंजीकरण तिथि</th>
                         <th>त्रुटि</th>
                       </tr>
@@ -3641,7 +3641,7 @@ const KrishiRegistration = () => {
                             <th>इकाई</th>
                             <th>मात्रा</th>
                             <th>दर</th>
-                            <th>देय अनुदान राशि</th>
+                            <th>राज्य सहायता राशि</th>
                             <th>पंजीकरण तिथि</th>
                           </tr>
                         </thead>
@@ -3917,7 +3917,7 @@ const KrishiRegistration = () => {
                           <th>इकाई</th>
                           <th>मात्रा</th>
                           <th>दर</th>
-                          <th>देय अनुदान राशि</th>
+                          <th>राज्य सहायता राशि</th>
                           <th>पंजीकरण तिथि</th>
                         </tr>
                       </thead>
@@ -4087,9 +4087,9 @@ const KrishiRegistration = () => {
                     अनिवार्य फ़ील्ड: केंद्र का नाम, योजना का नाम, आपूर्ति की गई
                     वस्तु का नाम, किसान का नाम, पिता का नाम, श्रेणी, पता, मोबाइल
                     नंबर, आधार नंबर, बैंक खाता नंबर, IFSC कोड, इकाई, मात्रा, दर,
-                    देय अनुदान राशि
+                    राज्य सहायता राशि
                   </li>
-                  <li>मात्रा, दर और देय अनुदान राशि संख्यात्मक होनी चाहिए</li>
+                  <li>मात्रा, दर और राज्य सहायता राशि संख्यात्मक होनी चाहिए</li>
                   <li>डाउनलोड टेम्पलेट बटन का उपयोग करें सही फॉर्मेट के लिए</li>
                 </ul>
               </Alert>
@@ -4363,7 +4363,7 @@ const KrishiRegistration = () => {
                           onChange={handleChange}
                           isInvalid={!!errors.amount}
                           className="compact-input"
-                          placeholder="देय अनुदान राशि दर्ज करें"
+                          placeholder="राज्य सहायता राशि दर्ज करें"
                         />
                         <Form.Control.Feedback type="invalid">
                           {errors.amount}
@@ -5244,7 +5244,7 @@ const KrishiRegistration = () => {
                               {summaryStats.suppliedItem.totalQuantity}
                             </p>
                             <p>
-                              <strong>कुल देय अनुदान राशि:</strong> ₹
+                              <strong>कुल राज्य सहायता राशि:</strong> ₹
                               {summaryStats.suppliedItem.totalAmount}
                             </p>
                           </div>
@@ -5290,7 +5290,7 @@ const KrishiRegistration = () => {
                               {summaryStats.scheme.topLabel}
                             </p>
                             <p>
-                              <strong>कुल वितरित देय अनुदान राशि:</strong> ₹
+                              <strong>कुल वितरित राज्य सहायता राशि:</strong> ₹
                               {summaryStats.scheme.totalAmount}
                             </p>
                           </div>
@@ -5382,7 +5382,7 @@ const KrishiRegistration = () => {
                                 <tr className="table-primary">
                                   <th>विकास खंड</th>
                                   <th>लाभार्थी</th>
-                                  <th>देय अनुदान राशि (₹)</th>
+                                  <th>राज्य सहायता राशि (₹)</th>
                                   <th>मात्रा</th>
                                 </tr>
                               </thead>
@@ -5440,7 +5440,7 @@ const KrishiRegistration = () => {
                                 <th>विधानसभा</th>
                                 <th>लाभार्थी</th>
                                 <th>मात्रा</th>
-                                <th>देय अनुदान राशि (₹)</th>
+                                <th>राज्य सहायता राशि (₹)</th>
                               </tr>
                             </thead>
                             <tbody>
@@ -5491,7 +5491,7 @@ const KrishiRegistration = () => {
                                 <th>योजना</th>
                                 <th>लाभार्थी</th>
                                 <th>मात्रा</th>
-                                <th>देय अनुदान राशि (₹)</th>
+                                <th>राज्य सहायता राशि (₹)</th>
                               </tr>
                             </thead>
                             <tbody>
@@ -5542,7 +5542,7 @@ const KrishiRegistration = () => {
                                 <th>केंद्र</th>
                                 <th>लाभार्थी</th>
                                 <th>मात्रा</th>
-                                <th>देय अनुदान राशि (₹)</th>
+                                <th>राज्य सहायता राशि (₹)</th>
                               </tr>
                             </thead>
                             <tbody>
@@ -5670,7 +5670,7 @@ const KrishiRegistration = () => {
                                 <tr className="table-primary">
                                   <th>विधानसभा</th>
                                   <th>लाभार्थी</th>
-                                  <th>देय अनुदान राशि (₹)</th>
+                                  <th>राज्य सहायता राशि (₹)</th>
                                   <th>मात्रा</th>
                                 </tr>
                               </thead>
@@ -5728,7 +5728,7 @@ const KrishiRegistration = () => {
                                 <th>योजना</th>
                                 <th>लाभार्थी</th>
                                 <th>मात्रा</th>
-                                <th>देय अनुदान राशि (₹)</th>
+                                <th>राज्य सहायता राशि (₹)</th>
                               </tr>
                             </thead>
                             <tbody>
@@ -5825,7 +5825,7 @@ const KrishiRegistration = () => {
                                 <th>विकास खंड</th>
                                 <th>लाभार्थी</th>
                                 <th>मात्रा</th>
-                                <th>देय अनुदान राशि (₹)</th>
+                                <th>राज्य सहायता राशि (₹)</th>
                               </tr>
                             </thead>
 
@@ -5884,7 +5884,7 @@ const KrishiRegistration = () => {
                                 <th>केंद्र</th>
                                 <th>लाभार्थी</th>
                                 <th>मात्रा</th>
-                                <th>देय अनुदान राशि (₹)</th>
+                                <th>राज्य सहायता राशि (₹)</th>
                               </tr>
                             </thead>
                             <tbody>
@@ -6006,7 +6006,7 @@ const KrishiRegistration = () => {
                                   <th>वस्तु</th>
                                   <th>लाभार्थी</th>
                                   <th>मात्रा</th>
-                                  <th>देय अनुदान राशि (₹)</th>
+                                  <th>राज्य सहायता राशि (₹)</th>
                                 </tr>
                               </thead>
                               <tbody>
@@ -6063,7 +6063,7 @@ const KrishiRegistration = () => {
                                 <th>योजना</th>
                                 <th>लाभार्थी</th>
                                 <th>मात्रा</th>
-                                <th>देय अनुदान राशि (₹)</th>
+                                <th>राज्य सहायता राशि (₹)</th>
                               </tr>
                             </thead>
                             <tbody>
@@ -6114,7 +6114,7 @@ const KrishiRegistration = () => {
                                 <th>विधानसभा</th>
                                 <th>लाभार्थी</th>
                                 <th>मात्रा</th>
-                                <th>देय अनुदान राशि (₹)</th>
+                                <th>राज्य सहायता राशि (₹)</th>
                               </tr>
                             </thead>
                             <tbody>
@@ -6167,7 +6167,7 @@ const KrishiRegistration = () => {
                                 <th>विकास खंड</th>
                                 <th>लाभार्थी</th>
                                 <th>मात्रा</th>
-                                <th>देय अनुदान राशि (₹)</th>
+                                <th>राज्य सहायता राशि (₹)</th>
                               </tr>
                             </thead>
                             <tbody>
@@ -6220,7 +6220,7 @@ const KrishiRegistration = () => {
                                 <th>केंद्र</th>
                                 <th>लाभार्थी</th>
                                 <th>मात्रा</th>
-                                <th>देय अनुदान राशि (₹)</th>
+                                <th>राज्य सहायता राशि (₹)</th>
                               </tr>
                             </thead>
                             <tbody>
@@ -6314,7 +6314,7 @@ const KrishiRegistration = () => {
                                   <th>केंद्र</th>
                                   <th>लाभार्थी</th>
                                   <th>मात्रा</th>
-                                  <th>देय अनुदान राशि (₹)</th>
+                                  <th>राज्य सहायता राशि (₹)</th>
                                 </tr>
                               </thead>
                               <tbody>
@@ -6372,7 +6372,7 @@ const KrishiRegistration = () => {
                                 <th>योजना</th>
                                 <th>लाभार्थी</th>
                                 <th>मात्रा</th>
-                                <th>देय अनुदान राशि (₹)</th>
+                                <th>राज्य सहायता राशि (₹)</th>
                               </tr>
                             </thead>
 
@@ -6430,7 +6430,7 @@ const KrishiRegistration = () => {
                                 <th>विधानसभा</th>
                                 <th>लाभार्थी</th>
                                 <th>मात्रा</th>
-                                <th>देय अनुदान राशि (₹)</th>
+                                <th>राज्य सहायता राशि (₹)</th>
                               </tr>
                             </thead>
                             <tbody>
@@ -6481,7 +6481,7 @@ const KrishiRegistration = () => {
                                 <th>विकास खंड</th>
                                 <th>लाभार्थी</th>
                                 <th>मात्रा</th>
-                                <th>देय अनुदान राशि (₹)</th>
+                                <th>राज्य सहायता राशि (₹)</th>
                               </tr>
                             </thead>
                             <tbody>
@@ -6532,7 +6532,7 @@ const KrishiRegistration = () => {
                                 <th>वस्तु</th>
                                 <th>लाभार्थी</th>
                                 <th>मात्रा</th>
-                                <th>देय अनुदान राशि (₹)</th>
+                                <th>राज्य सहायता राशि (₹)</th>
                               </tr>
                             </thead>
                             <tbody>
@@ -6664,7 +6664,7 @@ const KrishiRegistration = () => {
                                 <tr className="table-primary">
                                   <th>पता</th>
                                   <th>लाभार्थी</th>
-                                  <th>देय अनुदान राशि (₹)</th>
+                                  <th>राज्य सहायता राशि (₹)</th>
                                   <th>मात्रा</th>
                                 </tr>
                               </thead>
@@ -6762,7 +6762,7 @@ const KrishiRegistration = () => {
                                   <th>योजना</th>
                                   <th>लाभार्थी</th>
                                   <th>मात्रा</th>
-                                  <th>देय अनुदान राशि (₹)</th>
+                                  <th>राज्य सहायता राशि (₹)</th>
                                 </tr>
                               </thead>
                               <tbody>
@@ -6819,7 +6819,7 @@ const KrishiRegistration = () => {
                                 <th>विधानसभा</th>
                                 <th>लाभार्थी</th>
                                 <th>मात्रा</th>
-                                <th>देय अनुदान राशि (₹)</th>
+                                <th>राज्य सहायता राशि (₹)</th>
                               </tr>
                             </thead>
                             <tbody>
@@ -6870,7 +6870,7 @@ const KrishiRegistration = () => {
                                 <th>विकास खंड</th>
                                 <th>लाभार्थी</th>
                                 <th>मात्रा</th>
-                                <th>देय अनुदान राशि (₹)</th>
+                                <th>राज्य सहायता राशि (₹)</th>
                               </tr>
                             </thead>
                             <tbody>
@@ -6921,7 +6921,7 @@ const KrishiRegistration = () => {
                                 <th>वस्तु</th>
                                 <th>लाभार्थी</th>
                                 <th>मात्रा</th>
-                                <th>देय अनुदान राशि (₹)</th>
+                                <th>राज्य सहायता राशि (₹)</th>
                               </tr>
                             </thead>
                             <tbody>
@@ -6975,7 +6975,7 @@ const KrishiRegistration = () => {
                                 <th>केंद्र</th>
                                 <th>लाभार्थी</th>
                                 <th>मात्रा</th>
-                                <th>देय अनुदान राशि (₹)</th>
+                                <th>राज्य सहायता राशि (₹)</th>
                               </tr>
                             </thead>
 
