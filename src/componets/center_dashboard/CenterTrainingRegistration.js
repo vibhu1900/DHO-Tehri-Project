@@ -54,7 +54,7 @@ const EXCEL_FIELDS = [
 ];
 
 const FIELD_LABELS = {
-  subject: "विषय",
+  subject: "प्रशिक्षण का विषय",
   month: "माह",
   centre_name: "केंद्र का नाम",
   mobile_number: "मोबाइल नंबर",
@@ -476,7 +476,7 @@ const CenterTrainingRegistration = () => {
   const getReportRows = () =>
     records.map((record, index) => ({
       "क्र.सं.": index + 1,
-      विषय: record.subject ?? "",
+     "प्रशिक्षण का विषय": record.subject ?? "",
       माह: record.month ?? "",
       "केंद्र का नाम": record.centre_name ?? "",
       "मोबाइल नंबर": record.mobile_number ?? "",
@@ -544,7 +544,7 @@ const CenterTrainingRegistration = () => {
       "width:100%;border-collapse:collapse;font-size:11px;table-layout:fixed;";
     const headers = [
       "क्र.सं.",
-      "विषय",
+      "प्रशिक्षण का विषय",
       "माह",
       "केंद्र का नाम",
       "मोबाइल नंबर",
@@ -906,8 +906,8 @@ const CenterTrainingRegistration = () => {
                       <Col md={6}>
                         <Form.Group>
                           <Form.Label>
-                            प्रशिक्षण<span className="text-danger">*</span>
-                          </Form.Label>
+  प्रशिक्षण का विषय <span className="text-danger">*</span>
+</Form.Label>
                           <Form.Control
                             name="subject"
                             value={formData.subject}
@@ -1124,7 +1124,7 @@ const CenterTrainingRegistration = () => {
                             <span className="visually-hidden">चुनें</span>
                           </th>
                           <th>क्र.सं.</th>
-                          <th>विषय</th>
+                          <th>प्रशिक्षण का विषय</th>
                           <th>माह</th>
                           <th>केंद्र का नाम</th>
                           <th>मोबाइल नंबर</th>
